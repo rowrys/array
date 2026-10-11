@@ -1,3 +1,4 @@
+#include "array_impls.h"
 # ifndef ARRAY_POSTFIX
 #  error ARRAY_POSTFIX undefined
 # endif
@@ -47,19 +48,27 @@ ARRAY_NAMED(array_oft)(void) {
 }
 
 bool
-ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
-	ARRAY_TYPE*	tmp;
+ARRAY_NAMED(array_add_size_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
+	ARRAY_TYPE*		tmp;
+	const size_t	added_unit = (((ARRAY_MARG - 1) + size) / ARRAY_MARG) * ARRAY_MARG;
 
 	# if ARRAY_MARG == 0
 		return (1);
 	# endif
+	if (!size)
+		return (0);
 
-	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity + ARRAY_MARG));
+	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity + added_unit));
 	if (!tmp)
 		return (1);
 	array->items = tmp;
-	array->capacity += ARRAY_MARG;
+	array->capacity += added_unit;
 	return (0);
+}
+
+bool
+ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
+	return (ARRAY_NAMED(array_add_size_mem)(array, ARRAY_MARG));
 }
 
 bool
@@ -230,10 +239,10 @@ ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
 
 
 /**
- * @brief This function makes insert element at index idx.
+ * @brief This function inserts an element at index idx.
  * 
- * @param array		Reference Array
- * @param idx		Index to insert
+ * @param array		Reference array
+ * @param idx		Index to insert at
  * @param element	Element to insert
  * @return true		On failure
  * @return false	On success
@@ -246,9 +255,34 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
 		if (ARRAY_NAMED(array_add_mem)(array))
 			return (1);
 	}
-	memcpy(&(array->items[idx + 1]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
+	memmove(&(array->items[idx + 1]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
 	array->items[idx] = element;
 	array->count++;
+	return (0);
+}
+
+/**
+ * @brief This function inserts multiple elements at index idx.
+ * 
+ * @param array			Reference array
+ * @param idx			Index to insert at
+ * @param elements		Elements to insert
+ * @param nb_elements	Number of elements in elements
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements) {
+	if (idx > array->count)
+		return (ARRAY_NAMED(array_oft)());
+	if (array->count >= array->capacity) {
+		if (ARRAY_NAMED(array_add_size_mem)(array, nb_elements))
+			return (1);
+		return (ARRAY_NAMED(array_insert_range)(array, idx, elements, nb_elements)); // Tail recursion
+	}
+	memmove(&(array->items[idx + nb_elements]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
+	memcpy(&(array->items[idx]), elements, sizeof(ARRAY_TYPE) * (nb_elements));
+	array->count += nb_elements;
 	return (0);
 }
 
