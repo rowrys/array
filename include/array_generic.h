@@ -50,6 +50,10 @@ bool
 ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
 	ARRAY_TYPE*	tmp;
 
+	# if ARRAY_MARG == 0
+		return (1);
+	# endif
+
 	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity + ARRAY_MARG));
 	if (!tmp)
 		return (1);
@@ -62,6 +66,10 @@ ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
 bool
 ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array) {
 	ARRAY_TYPE*	tmp;
+
+	# if ARRAY_MARG == 0
+		return (1);
+	# endif
 
 	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity - ARRAY_MARG));
 	if (!tmp)
