@@ -28,7 +28,6 @@
 
 typedef struct ARRAY_NAMED(s_array) {
 	ARRAY_TYPE*	items;
-	size_t		base_len;
 	size_t		capacity;
 	size_t		count;
 }	ARRAY_STRUCT_NAME;
@@ -59,7 +58,6 @@ ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
 		return (1);
 	array->items = tmp;
 	array->capacity += ARRAY_MARG;
-	array->base_len += ARRAY_MARG;
 	return (0);
 }
 
@@ -76,7 +74,6 @@ ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array) {
 		return (1);
 	array->items = tmp;
 	array->capacity -= ARRAY_MARG;
-	array->base_len -= ARRAY_MARG;
 	return (0);
 }
 
@@ -100,7 +97,6 @@ ARRAY_NAMED(array_init)(size_t len) {
 		return (NULL);
 	}
 	array->count = 0;
-	array->base_len = len;
 	array->capacity = len + ARRAY_MARG;
 	return (array);
 }
@@ -186,7 +182,7 @@ ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	if (!array->count)
 		return (ARRAY_NAMED(array_oft)());
 	array->count--;
-	if (array->capacity - array->base_len > ARRAY_MAX_MARG * ARRAY_MARG)
+	if (array->capacity - array->count > ARRAY_MAX_MARG * ARRAY_MARG)
 		ARRAY_NAMED(array_sub_mem)(array);
 	return (0);
 }
@@ -203,17 +199,6 @@ ARRAY_NAMED(array_size)(ARRAY_STRUCT_NAME* array) {
 }
 
 /**
- * @brief	This function returns how many elements can normally be stored in the array.
- * 
- * @param array		Array to get the maximum size
- * @return size_t	Number of elements that can normally be stored in the array
- */
-static inline size_t
-ARRAY_NAMED(array_max_size)(ARRAY_STRUCT_NAME* array) {
-	return (array->base_len);
-}
-
-/**
  * @brief	This function returns the actual allocated memory length of the array.
  * 
  * @param array		Array to get the maximum size
@@ -224,6 +209,23 @@ ARRAY_NAMED(array_capacity)(ARRAY_STRUCT_NAME* array) {
 	return (array->capacity);
 }
 
+/**
+ * @brief This function makes the allocated size of the array perfectly fit its contents.
+ * 
+ * @param array		Array to fit
+ * @return size_t	Allocated memory length of the array
+ */
+bool
+ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
+	ARRAY_TYPE*	tmp;
+
+	tmp = realloc(array->items, sizeof(ARRAY_TYPE) * array->count);
+	if (!tmp)
+		return (1);
+	array->items = tmp;
+	array->capacity = array->count;
+	return (0);
+}
 
 #undef ARRAY_NAMED
 #undef ARRAY_GLUE
