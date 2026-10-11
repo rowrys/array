@@ -1,4 +1,3 @@
-
 #include "include/array_impls.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -30,8 +29,9 @@ main(void) {
 
 	array_display(test);
 
-	array_resize_i32(test, 4, 0);
-	// array_push_i32(test, 50);
+	array_erase_i32(test, array_size_i32(test));
+	array_erase_range_i32(test, 0, array_size_i32(test));
+
 
 	array_display(test);
 

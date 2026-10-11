@@ -86,6 +86,12 @@ ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array) {
 	return (0);
 }
 
+static inline void
+ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
+	if (array->capacity - array->count > ARRAY_MAX_MARG * ARRAY_MARG)
+		ARRAY_NAMED(array_sub_mem)(array);
+}
+
 // Implementation of Array
 
 /**
@@ -191,8 +197,7 @@ ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	if (!array->count)
 		return (ARRAY_NAMED(array_oft)());
 	array->count--;
-	if (array->capacity - array->count > ARRAY_MAX_MARG * ARRAY_MARG)
-		ARRAY_NAMED(array_sub_mem)(array);
+	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
 
@@ -282,6 +287,49 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
 	memmove(&(array->items[idx + nb_elements]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
 	memcpy(&(array->items[idx]), elements, sizeof(ARRAY_TYPE) * (nb_elements));
 	array->count += nb_elements;
+	return (0);
+}
+
+/**
+ * @brief This function erases one element at index idx.
+ * 
+ * @param array			Reference array
+ * @param idx			Index to erase
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
+	if (array->count < idx)
+		return (ARRAY_NAMED(array_oft)());
+	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx));
+	array->count = array->count - (array->count >= idx);
+	array->capacity--;
+	ARRAY_NAMED(array_check_sub_mem)(array);
+	return (0);
+}
+
+/**
+ * @brief This function erases multiple elements from idx_start to idx_end.
+ * 
+ * @param array			Reference array
+ * @param idx_start		Start index of the range to erase
+ * @param idx_end		End index of the range to erase
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_t idx_end) {
+	size_t	len;
+	if (idx_start > idx_end || array->count < idx_end)
+		return (ARRAY_NAMED(array_oft)());
+	else if (idx_start == idx_end)
+		return (0);
+	len = idx_end - idx_start;
+	memmove(&(array->items[idx_start]), &(array->items[idx_start + len]), sizeof(ARRAY_TYPE) * (array->count - idx_start - len));
+	array->count = array->count - (array->count >= idx_start) * len;
+	array->capacity -= len;
+	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
 
