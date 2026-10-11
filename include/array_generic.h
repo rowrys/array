@@ -1,4 +1,3 @@
-#include "array_impls.h"
 # ifndef ARRAY_POSTFIX
 #  error ARRAY_POSTFIX undefined
 # endif
@@ -283,6 +282,29 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
 	memmove(&(array->items[idx + nb_elements]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
 	memcpy(&(array->items[idx]), elements, sizeof(ARRAY_TYPE) * (nb_elements));
 	array->count += nb_elements;
+	return (0);
+}
+
+/**
+ * @brief This function resizes the array.
+ * 
+ * @param array			Reference array
+ * @param len			Length of the array
+ * @param fit			Makes the allocated memory fit the array
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
+	ARRAY_TYPE*	tmp;
+	const size_t size = (len + ARRAY_MARG * !fit);
+
+	tmp = realloc(array->items, sizeof(ARRAY_TYPE) * size);
+	if (!tmp)
+		return (1);
+	array->items = tmp;
+	array->capacity = size;
+	array->count = (array->count >= len) ? len : array->count;
 	return (0);
 }
 

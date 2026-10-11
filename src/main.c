@@ -20,15 +20,21 @@ array_display(t_array_i32* test) {
 
 int
 main(void) {
-	int sdf[] = {0, 1, 2, 3, 4, 5};
-	
-	t_array_i32* test = array_init_i32(20);
+	t_array_i32* test = array_init_i32(0);
 
-	array_push_i32(test, -2);
-	array_push_i32(test, -1);
-	array_insert_range_i32(test, 1, sdf, 6);
-	array_state(test);
+	array_push_i32(test, 10);
+	array_push_i32(test, 20);
+	array_push_i32(test, 30);
+	array_push_i32(test, 40);
+	array_push_i32(test, 50);
+
 	array_display(test);
+
+	array_resize_i32(test, 4, 0);
+	// array_push_i32(test, 50);
+
+	array_display(test);
+
 	array_destoy_i32(test);
 	return (0);
 }
