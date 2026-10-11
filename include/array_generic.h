@@ -17,6 +17,7 @@
 # endif
 
 # include <stdlib.h>
+# include <string.h>
 # include <stdbool.h>
 # include <signal.h>
 
@@ -224,6 +225,30 @@ ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
 		return (1);
 	array->items = tmp;
 	array->capacity = array->count;
+	return (0);
+}
+
+
+/**
+ * @brief This function makes insert element at index idx.
+ * 
+ * @param array		Reference Array
+ * @param idx		Index to insert
+ * @param element	Element to insert
+ * @return true		On failure
+ * @return false	On success
+ */
+bool
+ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
+	if (idx > array->count)
+		return (ARRAY_NAMED(array_oft)());
+	if (array->count >= array->capacity) {
+		if (ARRAY_NAMED(array_add_mem)(array))
+			return (1);
+	}
+	memcpy(&(array->items[idx + 1]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
+	array->items[idx] = element;
+	array->count++;
 	return (0);
 }
 
