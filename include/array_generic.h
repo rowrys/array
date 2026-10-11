@@ -74,6 +74,13 @@ ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array) {
 
 // Implementation of Array
 
+/**
+ * @brief	This function creates an ARRAY_STRUCT_NAME*; it allocates (len + ARRAY_MARG) * sizeof(ARRAY_STRUCT_NAME).
+ *			ARRAY_MARG is added to the length to prevent reallocations.
+ * 
+ * @param len	Length of the array
+ * @return		ARRAY_STRUCT_NAME* address of the array
+ */
 ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_init)(size_t len) {
 	ARRAY_NAMED(t_array)* array = malloc(sizeof(ARRAY_STRUCT_NAME));
@@ -90,12 +97,27 @@ ARRAY_NAMED(array_init)(size_t len) {
 	return (array);
 }
 
+
+/**
+ * @brief	This function deletes an ARRAY_STRUCT_NAME* and its contents.
+ * 
+ * @param array	Array to delete
+ */
 void
 ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array) {
 	free(array->items);
 	free(array);
 }
 
+/**
+ * @brief	This function gets a value from ARRAY_STRUCT_NAME*,
+ *			it gets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param array	Array to get
+ * @param idx	Index of the element in the array
+ * @return		ARRAY_TYPE element at array[idx]
+ */
 ARRAY_TYPE
 ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	if (idx >= array->count)
@@ -103,6 +125,15 @@ ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	return (array->items[idx]);
 }
 
+/**
+ * @brief	This function sets a value in ARRAY_STRUCT_NAME*,
+ *			it sets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param idx		Index of the element in the array
+ * @return true		On failure
+ * @return false	On success
+ */
 bool
 ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
 	if (idx >= array->count)
@@ -111,6 +142,16 @@ ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element)
 	return (0);
 }
 
+
+/**
+ * @brief	This function pushes an element to the end of ARRAY_STRUCT_NAME*,
+ *			if the length of the array is not sufficient, it adds ARRAY_MARG.
+ * 
+ * @param array		Array to push to
+ * @param element	Element to push
+ * @return true		On failure
+ * @return false	On success
+ */
 bool
 ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	if (array->count >= array->capacity) {
@@ -123,6 +164,15 @@ ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	return (0);
 }
 
+/**
+ * @brief	This function removes an element from the end of ARRAY_STRUCT_NAME*,
+ *			if the length of the array is too large, it subtracts ARRAY_MARG.
+ * 
+ * @param array		Array to pop from
+ * @param element	Element to remove
+ * @return true		On failure
+ * @return false	On success
+ */
 bool
 ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	if (!array->count)
@@ -132,6 +182,40 @@ ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 		ARRAY_NAMED(array_sub_mem)(array);
 	return (0);
 }
+
+/**
+ * @brief	This function returns how many elements are in the array.
+ * 
+ * @param array		Array to get the size of
+ * @return size_t	Number of elements in the array
+ */
+static inline size_t
+ARRAY_NAMED(array_size)(ARRAY_STRUCT_NAME* array) {
+	return (array->count);
+}
+
+/**
+ * @brief	This function returns how many elements can normally be stored in the array.
+ * 
+ * @param array		Array to get the maximum size
+ * @return size_t	Number of elements that can normally be stored in the array
+ */
+static inline size_t
+ARRAY_NAMED(array_max_size)(ARRAY_STRUCT_NAME* array) {
+	return (array->base_len);
+}
+
+/**
+ * @brief	This function returns the actual allocated memory length of the array.
+ * 
+ * @param array		Array to get the maximum size
+ * @return size_t	Allocated memory length of the array
+ */
+static inline size_t
+ARRAY_NAMED(array_capacity)(ARRAY_STRUCT_NAME* array) {
+	return (array->capacity);
+}
+
 
 #undef ARRAY_NAMED
 #undef ARRAY_GLUE

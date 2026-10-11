@@ -6,7 +6,7 @@
 int
 main(void) {
 	t_array_i32* test = array_init_i32(10);
-	for (size_t i = 0; i < 10; ++i) {
+	for (size_t i = 0; i < 20; ++i) {
 		if (array_push_i32(test, i)) {
 			printf("failed to push at %lu\n", i);
 			break ;
