@@ -10,6 +10,12 @@
 # ifndef ARRAY_MAX_MARG
 #  error ARRAY_MAX_MARG undefined
 # endif
+# if ARRAY_MAX_MARG == 0 || ARRAY_MAX_MARG == 1
+#  error ARRAY_MAX_MARG cannot be set to 0/1 for optimisation reason
+# endif
+# if ARRAY_MARG == 0
+#  error ARRAY_MARG cannot be set to 0
+# endif
 # ifndef ARRAY_PROTECT
 #  ifndef ARRAY_ERRROR_VALUE
 #   error ARRAY_PROTECT undefined, you must define it or ARRAY_ERRROR_VALUE
@@ -46,14 +52,11 @@ ARRAY_NAMED(array_oft)(void) {
 	return (0);			// This line of code should never be pass
 }
 
-bool
+static bool
 ARRAY_NAMED(array_add_size_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
 	ARRAY_TYPE*		tmp;
 	const size_t	added_unit = (((ARRAY_MARG - 1) + size) / ARRAY_MARG) * ARRAY_MARG;
 
-	# if ARRAY_MARG == 0
-		return (1);
-	# endif
 	if (!size)
 		return (0);
 
@@ -65,31 +68,28 @@ ARRAY_NAMED(array_add_size_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
 	return (0);
 }
 
-bool
+static inline bool
 ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
 	return (ARRAY_NAMED(array_add_size_mem)(array, ARRAY_MARG));
 }
 
-bool
-ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array) {
+static bool
+ARRAY_NAMED(array_sub_mem)(ARRAY_STRUCT_NAME* array, size_t rm_size) {
 	ARRAY_TYPE*	tmp;
 
-	# if ARRAY_MARG == 0
-		return (1);
-	# endif
-
-	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity - ARRAY_MARG));
+	tmp = realloc(array->items, sizeof(ARRAY_TYPE) * (array->capacity - rm_size));
 	if (!tmp)
 		return (1);
 	array->items = tmp;
-	array->capacity -= ARRAY_MARG;
+	array->capacity -= rm_size;
 	return (0);
 }
 
 static inline void
 ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
-	if (array->capacity - array->count > ARRAY_MAX_MARG * ARRAY_MARG)
-		ARRAY_NAMED(array_sub_mem)(array);
+	const size_t free_space = array->capacity - array->count;
+	if (free_space > ARRAY_MAX_MARG * ARRAY_MARG)
+		ARRAY_NAMED(array_sub_mem)(array, free_space - ARRAY_MARG);
 }
 
 // Implementation of Array
@@ -101,7 +101,7 @@ ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
  * @param len	Length of the array
  * @return		ARRAY_STRUCT_NAME* address of the array
  */
-ARRAY_STRUCT_NAME*
+static ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_init)(size_t len) {
 	ARRAY_NAMED(t_array)* array = malloc(sizeof(ARRAY_STRUCT_NAME));
 	if (!array)
@@ -122,7 +122,7 @@ ARRAY_NAMED(array_init)(size_t len) {
  * 
  * @param array	Array to delete
  */
-void
+static void
 ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array) {
 	free(array->items);
 	free(array);
@@ -137,7 +137,7 @@ ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array) {
  * @param idx	Index of the element in the array
  * @return		ARRAY_TYPE element at array[idx]
  */
-ARRAY_TYPE
+static ARRAY_TYPE
 ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	if (idx >= array->count)
 		return (ARRAY_NAMED(array_oft)());
@@ -153,7 +153,7 @@ ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
  * @return true		On failure
  * @return false	On success
  */
-bool
+static bool
 ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
 	if (idx >= array->count)
 		return (ARRAY_NAMED(array_oft)());
@@ -171,7 +171,7 @@ ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element)
  * @return true		On failure
  * @return false	On success
  */
-bool
+static bool
 ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	if (array->count >= array->capacity) {
 		if (ARRAY_NAMED(array_add_mem)(array))
@@ -192,7 +192,7 @@ ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
  * @return true		On failure
  * @return false	On success
  */
-bool
+static bool
 ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	if (!array->count)
 		return (ARRAY_NAMED(array_oft)());
@@ -229,10 +229,12 @@ ARRAY_NAMED(array_capacity)(ARRAY_STRUCT_NAME* array) {
  * @param array		Array to fit
  * @return size_t	Allocated memory length of the array
  */
-bool
+static bool
 ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
 	ARRAY_TYPE*	tmp;
 
+	if (!array->count)
+		return (1);
 	tmp = realloc(array->items, sizeof(ARRAY_TYPE) * array->count);
 	if (!tmp)
 		return (1);
@@ -251,7 +253,7 @@ ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
  * @return true		On failure
  * @return false	On success
  */
-bool
+static bool
 ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
 	if (idx > array->count)
 		return (ARRAY_NAMED(array_oft)());
@@ -275,11 +277,13 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
  * @return true			On failure
  * @return false		On success
  */
-bool
+static bool
 ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements) {
 	if (idx > array->count)
 		return (ARRAY_NAMED(array_oft)());
-	if (array->count >= array->capacity) {
+	if (!nb_elements)
+		return (0);
+	if (array->count + nb_elements > array->capacity) {
 		if (ARRAY_NAMED(array_add_size_mem)(array, nb_elements))
 			return (1);
 		return (ARRAY_NAMED(array_insert_range)(array, idx, elements, nb_elements)); // Tail recursion
@@ -298,13 +302,12 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
  * @return true			On failure
  * @return false		On success
  */
-bool
+static bool
 ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
-	if (array->count < idx)
+	if (array->count <= idx)
 		return (ARRAY_NAMED(array_oft)());
-	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx));
+	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx - 1));
 	array->count = array->count - (array->count >= idx);
-	array->capacity--;
 	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
@@ -318,7 +321,7 @@ ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
  * @return true			On failure
  * @return false		On success
  */
-bool
+static bool
 ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_t idx_end) {
 	size_t	len;
 	if (idx_start > idx_end || array->count < idx_end)
@@ -328,7 +331,6 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
 	len = idx_end - idx_start;
 	memmove(&(array->items[idx_start]), &(array->items[idx_start + len]), sizeof(ARRAY_TYPE) * (array->count - idx_start - len));
 	array->count = array->count - (array->count >= idx_start) * len;
-	array->capacity -= len;
 	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
@@ -342,11 +344,13 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
  * @return true			On failure
  * @return false		On success
  */
-bool
+static bool
 ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	ARRAY_TYPE*	tmp;
 	const size_t size = (len + ARRAY_MARG * !fit);
 
+	if (!size)
+		return (1);
 	tmp = realloc(array->items, sizeof(ARRAY_TYPE) * size);
 	if (!tmp)
 		return (1);

@@ -19,20 +19,28 @@ array_display(t_array_i32* test) {
 
 int
 main(void) {
-	t_array_i32* test = array_init_i32(0);
+	// return (test());
+	t_array_i32* test = array_init_i32(30);
 
-	array_push_i32(test, 10);
-	array_push_i32(test, 20);
-	array_push_i32(test, 30);
-	array_push_i32(test, 40);
-	array_push_i32(test, 50);
-
+	for (int i = 0; i < 30; i++) {
+		array_push_i32(test, i);
+	}
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	array_pop_i32(test);
+	
 	array_display(test);
 
-	array_erase_i32(test, array_size_i32(test));
-	array_erase_range_i32(test, 0, array_size_i32(test));
-
-
+	// array_erase_range_i32(test, 40, array_size_i32(test));
 	array_display(test);
 
 	array_destoy_i32(test);

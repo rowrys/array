@@ -1,3 +1,5 @@
 .cache
 builddir
 .gdb_history
+src/test.c
+include/test_array_impls.h
