@@ -49,7 +49,7 @@ ARRAY_NAMED(array_oft)(void) {
 	# ifdef ARRAY_ERRROR_VALUE
 		return (ARRAY_ERRROR_VALUE);
 	# endif
-	return (0);			// This line of code should never be pass
+	// return (NULL);			// This line of code should never be pass
 }
 
 static bool
@@ -155,8 +155,10 @@ ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
  */
 static bool
 ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
-	if (idx >= array->count)
-		return (ARRAY_NAMED(array_oft)());
+	if (idx >= array->count) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	array->items[idx] = element;
 	return (0);
 }
@@ -194,8 +196,10 @@ ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
  */
 static bool
 ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
-	if (!array->count)
-		return (ARRAY_NAMED(array_oft)());
+	if (!array->count) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	array->count--;
 	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
@@ -255,8 +259,10 @@ ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
  */
 static bool
 ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
-	if (idx > array->count)
-		return (ARRAY_NAMED(array_oft)());
+	if (idx > array->count) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	if (array->count >= array->capacity) {
 		if (ARRAY_NAMED(array_add_mem)(array))
 			return (1);
@@ -279,8 +285,10 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
  */
 static bool
 ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements) {
-	if (idx > array->count)
-		return (ARRAY_NAMED(array_oft)());
+	if (idx > array->count) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	if (!nb_elements)
 		return (0);
 	if (array->count + nb_elements > array->capacity) {
@@ -304,8 +312,10 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
  */
 static bool
 ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
-	if (array->count <= idx)
-		return (ARRAY_NAMED(array_oft)());
+	if (array->count <= idx) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx - 1));
 	array->count = array->count - (array->count >= idx);
 	ARRAY_NAMED(array_check_sub_mem)(array);
@@ -324,8 +334,10 @@ ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
 static bool
 ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_t idx_end) {
 	size_t	len;
-	if (idx_start > idx_end || array->count < idx_end)
-		return (ARRAY_NAMED(array_oft)());
+	if (idx_start > idx_end || array->count < idx_end) {
+		ARRAY_NAMED(array_oft)();
+		return (1);
+	}
 	else if (idx_start == idx_end)
 		return (0);
 	len = idx_end - idx_start;
