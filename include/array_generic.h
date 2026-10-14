@@ -145,6 +145,24 @@ ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
 }
 
 /**
+ * @brief	This function gets a poiter to a value from ARRAY_STRUCT_NAME*,
+ *			it gets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param array	Array to get
+ * @param idx	Index of the element in the array
+ * @return		ARRAY_TYPE element at addr array[idx]
+ */
+static ARRAY_TYPE*
+ARRAY_NAMED(array_get_ptr)(ARRAY_STRUCT_NAME* array, size_t idx) {
+	if (idx >= array->count) {
+		ARRAY_NAMED(array_oft)();
+		return (NULL);
+	}
+	return (&(array->items[idx]));
+}
+
+/**
  * @brief	This function sets a value in ARRAY_STRUCT_NAME*,
  *			it sets the element at idx, and if it is out of range, it calls array_oft.
  *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
