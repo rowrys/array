@@ -17,8 +17,8 @@
 #  error ARRAY_MARG cannot be set to 0
 # endif
 # ifndef ARRAY_PROTECT
-#  ifndef ARRAY_ERRROR_VALUE
-#   error ARRAY_PROTECT undefined, you must define it or ARRAY_ERRROR_VALUE
+#  ifndef ARRAY_ERROR_VALUE
+#   error ARRAY_PROTECT undefined, you must define it or ARRAY_ERROR_VALUE
 #  endif
 # endif
 
@@ -46,10 +46,9 @@ ARRAY_NAMED(array_oft)(void) {
 	# ifdef ARRAY_PROTECT
 		abort();
 	# endif
-	# ifdef ARRAY_ERRROR_VALUE
-		return (ARRAY_ERRROR_VALUE);
+	# ifdef ARRAY_ERROR_VALUE
+		return (ARRAY_ERROR_VALUE);
 	# endif
-	// return (NULL);			// This line of code should never be pass
 }
 
 static bool
@@ -230,7 +229,7 @@ ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
 		return (1);
 	}
 	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx - 1));
-	array->count = array->count - (array->count >= idx);
+	array->count--;
 	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
@@ -246,7 +245,7 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
 		return (0);
 	len = idx_end - idx_start;
 	memmove(&(array->items[idx_start]), &(array->items[idx_start + len]), sizeof(ARRAY_TYPE) * (array->count - idx_start - len));
-	array->count = array->count - (array->count >= idx_start) * len;
+	array->count -=  len;
 	ARRAY_NAMED(array_check_sub_mem)(array);
 	return (0);
 }
@@ -291,7 +290,7 @@ ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array);
 /**
  * @brief	This function gets a value from ARRAY_STRUCT_NAME*,
  *			it gets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERROR_VALUE.
  * 
  * @param array	Array to get
  * @param idx	Index of the element in the array
@@ -303,7 +302,7 @@ ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx);
 /**
  * @brief	This function gets a poiter to a value from ARRAY_STRUCT_NAME*,
  *			it gets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERROR_VALUE.
  * 
  * @param array	Array to get
  * @param idx	Index of the element in the array
@@ -315,7 +314,7 @@ ARRAY_NAMED(array_get_ptr)(ARRAY_STRUCT_NAME* array, size_t idx);
 /**
  * @brief	This function sets a value in ARRAY_STRUCT_NAME*,
  *			it sets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERROR_VALUE.
  * 
  * @param idx		Index of the element in the array
  * @return true		On failure
@@ -444,4 +443,4 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
 #undef ARRAY_MARG
 #undef ARRAY_MAX_MARG
 #undef ARRAY_PROTECT
-#undef ARRAY_ERRROR_VALUE
+#undef ARRAY_ERROR_VALUE
