@@ -1,4 +1,4 @@
-#include "include/array_impls.h"
+#include "../include/array_impls.h"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -33,6 +33,7 @@ main(void) {
 	array_display(test);
 	array_erase_range_i32(test, 0, array_size_i32(test));
 	array_display(test);
+	// array_check_sub_mem_i32(test);
 	array_destoy_i32(test);
 
 	t_array_vec* vec = array_init_vec(10);

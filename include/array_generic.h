@@ -25,7 +25,6 @@
 # include <stdlib.h>
 # include <string.h>
 # include <stdbool.h>
-# include <signal.h>
 
 # define ARRAY_GLUE_I(x, y) x##y
 # define ARRAY_GLUE(x, y) ARRAY_GLUE_I(x, y)
@@ -33,6 +32,7 @@
 
 # define ARRAY_STRUCT_NAME ARRAY_NAMED(t_array)
 
+# ifdef ARRAY_LIB
 typedef struct ARRAY_NAMED(s_array) {
 	ARRAY_TYPE*	items;
 	size_t		capacity;
@@ -44,7 +44,7 @@ typedef struct ARRAY_NAMED(s_array) {
 static inline ARRAY_TYPE
 ARRAY_NAMED(array_oft)(void) {
 	# ifdef ARRAY_PROTECT
-		kill(0, SIGKILL);
+		abort();
 	# endif
 	# ifdef ARRAY_ERRROR_VALUE
 		return (ARRAY_ERRROR_VALUE);
@@ -94,14 +94,7 @@ ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
 
 // Implementation of Array
 
-/**
- * @brief	This function creates an ARRAY_STRUCT_NAME*; it allocates (len + ARRAY_MARG) * sizeof(ARRAY_STRUCT_NAME).
- *			ARRAY_MARG is added to the length to prevent reallocations.
- * 
- * @param len	Length of the array
- * @return		ARRAY_STRUCT_NAME* address of the array
- */
-static ARRAY_STRUCT_NAME*
+ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_init)(size_t len) {
 	ARRAY_NAMED(t_array)* array = malloc(sizeof(ARRAY_STRUCT_NAME));
 	if (!array)
@@ -116,44 +109,20 @@ ARRAY_NAMED(array_init)(size_t len) {
 	return (array);
 }
 
-
-/**
- * @brief	This function deletes an ARRAY_STRUCT_NAME* and its contents.
- * 
- * @param array	Array to delete
- */
-static void
+void
 ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array) {
 	free(array->items);
 	free(array);
 }
 
-/**
- * @brief	This function gets a value from ARRAY_STRUCT_NAME*,
- *			it gets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
- * 
- * @param array	Array to get
- * @param idx	Index of the element in the array
- * @return		ARRAY_TYPE element at array[idx]
- */
-static ARRAY_TYPE
+ARRAY_TYPE
 ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	if (idx >= array->count)
 		return (ARRAY_NAMED(array_oft)());
 	return (array->items[idx]);
 }
 
-/**
- * @brief	This function gets a poiter to a value from ARRAY_STRUCT_NAME*,
- *			it gets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
- * 
- * @param array	Array to get
- * @param idx	Index of the element in the array
- * @return		ARRAY_TYPE element at addr array[idx]
- */
-static ARRAY_TYPE*
+ARRAY_TYPE*
 ARRAY_NAMED(array_get_ptr)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	if (idx >= array->count) {
 		ARRAY_NAMED(array_oft)();
@@ -162,16 +131,7 @@ ARRAY_NAMED(array_get_ptr)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	return (&(array->items[idx]));
 }
 
-/**
- * @brief	This function sets a value in ARRAY_STRUCT_NAME*,
- *			it sets the element at idx, and if it is out of range, it calls array_oft.
- *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
- * 
- * @param idx		Index of the element in the array
- * @return true		On failure
- * @return false	On success
- */
-static bool
+bool
 ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
 	if (idx >= array->count) {
 		ARRAY_NAMED(array_oft)();
@@ -181,17 +141,7 @@ ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element)
 	return (0);
 }
 
-
-/**
- * @brief	This function pushes an element to the end of ARRAY_STRUCT_NAME*,
- *			if the length of the array is not sufficient, it adds ARRAY_MARG.
- * 
- * @param array		Array to push to
- * @param element	Element to push
- * @return true		On failure
- * @return false	On success
- */
-static bool
+bool
 ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	if (array->count >= array->capacity) {
 		if (ARRAY_NAMED(array_add_mem)(array))
@@ -203,16 +153,7 @@ ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	return (0);
 }
 
-/**
- * @brief	This function removes an element from the end of ARRAY_STRUCT_NAME*,
- *			if the length of the array is too large, it subtracts ARRAY_MARG.
- * 
- * @param array		Array to pop from
- * @param element	Element to remove
- * @return true		On failure
- * @return false	On success
- */
-static bool
+bool
 ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	if (!array->count) {
 		ARRAY_NAMED(array_oft)();
@@ -223,35 +164,17 @@ ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 	return (0);
 }
 
-/**
- * @brief	This function returns how many elements are in the array.
- * 
- * @param array		Array to get the size of
- * @return size_t	Number of elements in the array
- */
-static inline size_t
+size_t
 ARRAY_NAMED(array_size)(ARRAY_STRUCT_NAME* array) {
 	return (array->count);
 }
 
-/**
- * @brief	This function returns the actual allocated memory length of the array.
- * 
- * @param array		Array to get the maximum size
- * @return size_t	Allocated memory length of the array
- */
-static inline size_t
+size_t
 ARRAY_NAMED(array_capacity)(ARRAY_STRUCT_NAME* array) {
 	return (array->capacity);
 }
 
-/**
- * @brief This function makes the allocated size of the array perfectly fit its contents.
- * 
- * @param array		Array to fit
- * @return size_t	Allocated memory length of the array
- */
-static bool
+bool
 ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
 	ARRAY_TYPE*	tmp;
 
@@ -265,17 +188,7 @@ ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array) {
 	return (0);
 }
 
-
-/**
- * @brief This function inserts an element at index idx.
- * 
- * @param array		Reference array
- * @param idx		Index to insert at
- * @param element	Element to insert
- * @return true		On failure
- * @return false	On success
- */
-static bool
+bool
 ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element) {
 	if (idx > array->count) {
 		ARRAY_NAMED(array_oft)();
@@ -291,17 +204,7 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
 	return (0);
 }
 
-/**
- * @brief This function inserts multiple elements at index idx.
- * 
- * @param array			Reference array
- * @param idx			Index to insert at
- * @param elements		Elements to insert
- * @param nb_elements	Number of elements in elements
- * @return true			On failure
- * @return false		On success
- */
-static bool
+bool
 ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements) {
 	if (idx > array->count) {
 		ARRAY_NAMED(array_oft)();
@@ -320,15 +223,7 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
 	return (0);
 }
 
-/**
- * @brief This function erases one element at index idx.
- * 
- * @param array			Reference array
- * @param idx			Index to erase
- * @return true			On failure
- * @return false		On success
- */
-static bool
+bool
 ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	if (array->count <= idx) {
 		ARRAY_NAMED(array_oft)();
@@ -340,16 +235,7 @@ ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	return (0);
 }
 
-/**
- * @brief This function erases multiple elements from idx_start to idx_end.
- * 
- * @param array			Reference array
- * @param idx_start		Start index of the range to erase
- * @param idx_end		End index of the range to erase
- * @return true			On failure
- * @return false		On success
- */
-static bool
+bool
 ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_t idx_end) {
 	size_t	len;
 	if (idx_start > idx_end || array->count < idx_end) {
@@ -365,16 +251,7 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
 	return (0);
 }
 
-/**
- * @brief This function resizes the array.
- * 
- * @param array			Reference array
- * @param len			Length of the array
- * @param fit			Makes the allocated memory fit the array
- * @return true			On failure
- * @return false		On success
- */
-static bool
+bool
 ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	ARRAY_TYPE*	tmp;
 	const size_t size = (len + ARRAY_MARG * !fit);
@@ -389,6 +266,174 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	array->count = (array->count >= len) ? len : array->count;
 	return (0);
 }
+# endif
+
+typedef struct ARRAY_NAMED(s_array) ARRAY_STRUCT_NAME;
+
+/**
+ * @brief	This function creates an ARRAY_STRUCT_NAME*; it allocates (len + ARRAY_MARG) * sizeof(ARRAY_STRUCT_NAME).
+ *			ARRAY_MARG is added to the length to prevent reallocations.
+ * 
+ * @param len	Length of the array
+ * @return		ARRAY_STRUCT_NAME* address of the array
+ */
+ARRAY_STRUCT_NAME*
+ARRAY_NAMED(array_init)(size_t len);
+
+/**
+ * @brief	This function deletes an ARRAY_STRUCT_NAME* and its contents.
+ * 
+ * @param array	Array to delete
+ */
+void
+ARRAY_NAMED(array_destoy)(ARRAY_STRUCT_NAME* array);
+
+/**
+ * @brief	This function gets a value from ARRAY_STRUCT_NAME*,
+ *			it gets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param array	Array to get
+ * @param idx	Index of the element in the array
+ * @return		ARRAY_TYPE element at array[idx]
+ */
+ARRAY_TYPE
+ARRAY_NAMED(array_get)(ARRAY_STRUCT_NAME* array, size_t idx);
+
+/**
+ * @brief	This function gets a poiter to a value from ARRAY_STRUCT_NAME*,
+ *			it gets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param array	Array to get
+ * @param idx	Index of the element in the array
+ * @return		ARRAY_TYPE element at addr array[idx]
+ */
+ARRAY_TYPE*
+ARRAY_NAMED(array_get_ptr)(ARRAY_STRUCT_NAME* array, size_t idx);
+
+/**
+ * @brief	This function sets a value in ARRAY_STRUCT_NAME*,
+ *			it sets the element at idx, and if it is out of range, it calls array_oft.
+ *			Its behavior can be changed with ARRAY_PROTECT and ARRAY_ERRROR_VALUE.
+ * 
+ * @param idx		Index of the element in the array
+ * @return true		On failure
+ * @return false	On success
+ */
+bool
+ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element);
+
+/**
+ * @brief	This function pushes an element to the end of ARRAY_STRUCT_NAME*,
+ *			if the length of the array is not sufficient, it adds ARRAY_MARG.
+ * 
+ * @param array		Array to push to
+ * @param element	Element to push
+ * @return true		On failure
+ * @return false	On success
+ */
+bool
+ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element);
+
+/**
+ * @brief	This function removes an element from the end of ARRAY_STRUCT_NAME*,
+ *			if the length of the array is too large, it subtracts ARRAY_MARG.
+ * 
+ * @param array		Array to pop from
+ * @param element	Element to remove
+ * @return true		On failure
+ * @return false	On success
+ */
+bool
+ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array);
+
+/**
+ * @brief	This function returns how many elements are in the array.
+ * 
+ * @param array		Array to get the size of
+ * @return size_t	Number of elements in the array
+ */
+size_t
+ARRAY_NAMED(array_size)(ARRAY_STRUCT_NAME* array);
+
+/**
+ * @brief	This function returns the actual allocated memory length of the array.
+ * 
+ * @param array		Array to get the maximum size
+ * @return size_t	Allocated memory length of the array
+ */
+size_t
+ARRAY_NAMED(array_capacity)(ARRAY_STRUCT_NAME* array);
+
+/**
+ * @brief This function makes the allocated size of the array perfectly fit its contents.
+ * 
+ * @param array		Array to fit
+ * @return size_t	Allocated memory length of the array
+ */
+bool
+ARRAY_NAMED(array_fit)(ARRAY_STRUCT_NAME* array);
+
+/**
+ * @brief This function inserts an element at index idx.
+ * 
+ * @param array		Reference array
+ * @param idx		Index to insert at
+ * @param element	Element to insert
+ * @return true		On failure
+ * @return false	On success
+ */
+bool
+ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element);
+
+/**
+ * @brief This function inserts multiple elements at index idx.
+ * 
+ * @param array			Reference array
+ * @param idx			Index to insert at
+ * @param elements		Elements to insert
+ * @param nb_elements	Number of elements in elements
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements);
+
+/**
+ * @brief This function erases one element at index idx.
+ * 
+ * @param array			Reference array
+ * @param idx			Index to erase
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx);
+
+/**
+ * @brief This function erases multiple elements from idx_start to idx_end.
+ * 
+ * @param array			Reference array
+ * @param idx_start		Start index of the range to erase
+ * @param idx_end		End index of the range to erase
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_t idx_end);
+
+/**
+ * @brief This function resizes the array.
+ * 
+ * @param array			Reference array
+ * @param len			Length of the array
+ * @param fit			Makes the allocated memory fit the array
+ * @return true			On failure
+ * @return false		On success
+ */
+bool
+ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
 
 #undef ARRAY_NAMED
 #undef ARRAY_GLUE
