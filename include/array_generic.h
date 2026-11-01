@@ -1,9 +1,11 @@
-# ifndef ARRAY_POSTFIX
-#  error ARRAY_POSTFIX undefined
-# endif
-# ifndef ARRAY_TYPE
-#  error ARRAY_TYPE undefined
-# endif
+#ifndef ARRAY_POSTFIX
+# error ARRAY_POSTFIX undefined
+#endif
+#ifndef ARRAY_TYPE
+# error ARRAY_TYPE undefined
+#endif
+
+#ifndef ARRAY_DOUBLET
 # ifndef ARRAY_MARG
 #  error ARRAY_MARG undefined
 # endif
@@ -16,23 +18,28 @@
 # if ARRAY_MARG == 0
 #  error ARRAY_MARG cannot be set to 0
 # endif
-# ifndef ARRAY_PROTECT
-#  ifndef ARRAY_ERROR_VALUE
-#   error ARRAY_PROTECT undefined, you must define it or ARRAY_ERROR_VALUE
-#  endif
+#else
+# define ARRAY_MARG 0
+# define ARRAY_MAX_MARG 0
+#endif
+
+#ifndef ARRAY_PROTECT
+# ifndef ARRAY_ERROR_VALUE
+#  error ARRAY_PROTECT undefined, you must define it or ARRAY_ERROR_VALUE
 # endif
+#endif
 
-# include <stdlib.h>
-# include <string.h>
-# include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 
-# define ARRAY_GLUE_I(x, y) x##y
-# define ARRAY_GLUE(x, y) ARRAY_GLUE_I(x, y)
-# define ARRAY_NAMED(x) ARRAY_GLUE(x, ARRAY_POSTFIX)
+#define ARRAY_GLUE_I(x, y) x##y
+#define ARRAY_GLUE(x, y) ARRAY_GLUE_I(x, y)
+#define ARRAY_NAMED(x) ARRAY_GLUE(x, ARRAY_POSTFIX)
 
-# define ARRAY_STRUCT_NAME ARRAY_NAMED(t_array)
+#define ARRAY_STRUCT_NAME ARRAY_NAMED(t_array)
 
-# ifdef ARRAY_LIB
+#ifdef ARRAY_LIB
 typedef struct ARRAY_NAMED(s_array) {
 	ARRAY_TYPE*	items;
 	size_t		capacity;
@@ -51,6 +58,21 @@ ARRAY_NAMED(array_oft)(void) {
 	# endif
 }
 
+#ifdef ARRAY_DOUBLET
+static bool
+ARRAY_NAMED(array_add_double_mem)(ARRAY_STRUCT_NAME* array) {
+	ARRAY_TYPE*		tmp;
+
+	tmp = realloc(array->items,  sizeof(ARRAY_TYPE) * (array->capacity  * 2));
+	if (!tmp)
+		return (1);
+	array->items = tmp;
+	array->capacity *= 2;
+	return (0);
+}
+#endif
+
+#ifndef ARRAY_DOUBLET
 static bool
 ARRAY_NAMED(array_add_size_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
 	ARRAY_TYPE*		tmp;
@@ -66,10 +88,16 @@ ARRAY_NAMED(array_add_size_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
 	array->capacity += added_unit;
 	return (0);
 }
+#endif
 
 static inline bool
-ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array) {
-	return (ARRAY_NAMED(array_add_size_mem)(array, ARRAY_MARG));
+ARRAY_NAMED(array_add_mem)(ARRAY_STRUCT_NAME* array, size_t size) {
+	(void)size;
+	#ifdef ARRAY_DOUBLET
+		return (ARRAY_NAMED(array_add_double_mem)(array));
+	#else
+		return (ARRAY_NAMED(array_add_size_mem)(array, ARRAY_MARG));
+	#endif
 }
 
 static bool
@@ -95,16 +123,20 @@ ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
 
 ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_init)(size_t len) {
+	size_t const	alloc_size = len + ARRAY_MARG;
+
+	if (!alloc_size)
+		return (NULL);
 	ARRAY_NAMED(t_array)* array = malloc(sizeof(ARRAY_STRUCT_NAME));
 	if (!array)
 		return (NULL);
-	array->items = malloc(sizeof(ARRAY_TYPE) * (len + ARRAY_MARG));
+	array->items = malloc(sizeof(ARRAY_TYPE) * alloc_size);
 	if (!array->items) {
 		free(array);
 		return (NULL);
 	}
 	array->count = 0;
-	array->capacity = len + ARRAY_MARG;
+	array->capacity = alloc_size;
 	return (array);
 }
 
@@ -143,7 +175,7 @@ ARRAY_NAMED(array_set)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE element)
 bool
 ARRAY_NAMED(array_push)(ARRAY_STRUCT_NAME* array, ARRAY_TYPE element) {
 	if (array->count >= array->capacity) {
-		if (ARRAY_NAMED(array_add_mem)(array))
+		if (ARRAY_NAMED(array_add_mem)(array, ARRAY_MARG))
 			return (1);
 		return (ARRAY_NAMED(array_push)(array, element)); // Tail recursion
 	}
@@ -159,7 +191,9 @@ ARRAY_NAMED(array_pop)(ARRAY_STRUCT_NAME* array) {
 		return (1);
 	}
 	array->count--;
-	ARRAY_NAMED(array_check_sub_mem)(array);
+	#ifndef ARRAY_DOUBLET
+		ARRAY_NAMED(array_check_sub_mem)(array);
+	#endif
 	return (0);
 }
 
@@ -194,7 +228,7 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
 		return (1);
 	}
 	if (array->count >= array->capacity) {
-		if (ARRAY_NAMED(array_add_mem)(array))
+		if (ARRAY_NAMED(array_add_mem)(array, ARRAY_MARG))
 			return (1);
 	}
 	memmove(&(array->items[idx + 1]), &(array->items[idx]), sizeof(ARRAY_TYPE) * (array->count - idx));
@@ -212,7 +246,7 @@ ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE
 	if (!nb_elements)
 		return (0);
 	if (array->count + nb_elements > array->capacity) {
-		if (ARRAY_NAMED(array_add_size_mem)(array, nb_elements))
+		if (ARRAY_NAMED(array_add_mem)(array, nb_elements))
 			return (1);
 		return (ARRAY_NAMED(array_insert_range)(array, idx, elements, nb_elements)); // Tail recursion
 	}
@@ -230,7 +264,9 @@ ARRAY_NAMED(array_erase)(ARRAY_STRUCT_NAME* array, size_t idx) {
 	}
 	memmove(&(array->items[idx]), &(array->items[idx + 1]), sizeof(ARRAY_TYPE) * (array->count - idx - 1));
 	array->count--;
-	ARRAY_NAMED(array_check_sub_mem)(array);
+	#ifndef ARRAY_DOUBLET
+		ARRAY_NAMED(array_check_sub_mem)(array);
+	#endif
 	return (0);
 }
 
@@ -246,7 +282,9 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
 	len = idx_end - idx_start;
 	memmove(&(array->items[idx_start]), &(array->items[idx_start + len]), sizeof(ARRAY_TYPE) * (array->count - idx_start - len));
 	array->count -=  len;
-	ARRAY_NAMED(array_check_sub_mem)(array);
+	#ifndef ARRAY_DOUBLET
+		ARRAY_NAMED(array_check_sub_mem)(array);
+	#endif
 	return (0);
 }
 
@@ -265,7 +303,7 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	array->count = (array->count >= len) ? len : array->count;
 	return (0);
 }
-# endif
+#endif
 
 typedef struct ARRAY_NAMED(s_array) ARRAY_STRUCT_NAME;
 
@@ -444,3 +482,4 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
 #undef ARRAY_MAX_MARG
 #undef ARRAY_PROTECT
 #undef ARRAY_ERROR_VALUE
+#undef ARRAY_DOUBLET

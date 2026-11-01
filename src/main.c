@@ -23,10 +23,19 @@ array_display_struct(t_array_vec* array) {
 	printf("\n");
 }
 
+void
+array_doublet_display(t_array_u8* doublet) {
+	for (size_t i = 0; i < array_size_u8(doublet); i++)
+		printf("{%d}\n", array_get_u8(doublet, i));
+	printf("\n");
+}
+
 
 int
 main(void) {
 	t_array_i32* test = array_init_i32(30);
+	if (!test)
+		return (1);
 	for (size_t i = 0; i < 30; i++)
 		array_push_i32(test, i);
 	array_pop_i32(test);
@@ -37,6 +46,8 @@ main(void) {
 	array_destoy_i32(test);
 
 	t_array_vec* vec = array_init_vec(10);
+	if (!vec)
+		return (1);
 	for (size_t i = 0; i < 30; i++)
 		array_push_vec(vec, (t_vec){.x=10, .y=20});
 	array_pop_vec(vec);
@@ -44,5 +55,16 @@ main(void) {
 	array_erase_range_vec(vec, 0, array_size_vec(vec));
 	array_display_struct(vec);
 	array_destoy_vec(vec);
+
+	t_array_u8* doublet = array_init_u8(20);
+	if (!doublet)
+		return (1);
+	for (size_t i = 0; i < 80; i++)
+		array_push_u8(doublet, i);
+	array_pop_u8(doublet);
+	array_doublet_display(doublet);
+	array_erase_range_u8(doublet, 0, array_size_u8(doublet));
+	array_doublet_display(doublet);
+	array_destoy_u8(doublet);
 	return (0);
 }
