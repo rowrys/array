@@ -46,7 +46,10 @@ typedef struct ARRAY_NAMED(s_array) {
 	size_t		count;
 }	ARRAY_STRUCT_NAME;
 
-// Internal function
+/**
+ * @brief Internal function
+ * 
+ */
 
 static inline ARRAY_TYPE
 ARRAY_NAMED(array_oft)(void) {
@@ -119,7 +122,10 @@ ARRAY_NAMED(array_check_sub_mem)(ARRAY_STRUCT_NAME* array) {
 		ARRAY_NAMED(array_sub_mem)(array, free_space - ARRAY_MARG);
 }
 
-// Implementation of Array
+/**
+ * @brief Implementation of Array
+ * 
+ */
 
 ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_init)(size_t len) {
@@ -303,6 +309,49 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	array->count = (array->count >= len) ? len : array->count;
 	return (0);
 }
+
+/**
+ * @brief Utils
+ * 
+ */
+
+void
+ARRAY_NAMED(bottomUpMerge)(ARRAY_TYPE* a, size_t left, size_t right, size_t end, ARRAY_TYPE* b, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
+	size_t i = left;
+	size_t j = right;
+
+	for (size_t k = left; k < end; ++k) {
+		// a[i] <= a[j]
+		if (i < right && (j >= end || cmp(a + i, a + j))) {
+			b[k] = a[i];
+			i = i + 1;
+		} else {
+			b[k] = a[j];
+			j = j + 1;
+		}
+	}
+}
+
+void
+ARRAY_NAMED(bottomUpMergeSort)(ARRAY_TYPE* a, ARRAY_TYPE* b, size_t n, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
+	size_t		min_left;
+	size_t		min_right;
+
+	for (size_t width = 1; width < n; width *= 2) {
+		for (size_t i = 0; i < n; i = i + 2 * width) {
+			min_left = (i + width < n) ? i + width : n;
+			min_right = (i + 2 * width < n) ? i + 2 * width : n;
+			ARRAY_NAMED(bottomUpMerge)(a, i, min_left, min_right, b, cmp);
+		}
+		memcpy(a, b, n * sizeof(ARRAY_TYPE));
+	}
+}
+
+void
+ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
+	ARRAY_NAMED(bottomUpMergeSort)(array->items, buffer_array->items, array->count, cmp);
+}
+
 #endif
 
 typedef struct ARRAY_NAMED(s_array) ARRAY_STRUCT_NAME;
@@ -471,6 +520,9 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
  */
 bool
 ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
+
+void
+ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
 
 #undef ARRAY_NAMED
 #undef ARRAY_GLUE

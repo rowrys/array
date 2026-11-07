@@ -1,5 +1,6 @@
 #include "../include/array_impls.h"
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
 void
@@ -30,6 +31,10 @@ array_doublet_display(t_array_u8* doublet) {
 	printf("\n");
 }
 
+int
+cmp(const uint8_t* a, const uint8_t* b) {
+	return (*a <= *b);
+}
 
 int
 main(void) {
@@ -57,14 +62,15 @@ main(void) {
 	array_destoy_vec(vec);
 
 	t_array_u8* doublet = array_init_u8(20);
-	if (!doublet)
+	t_array_u8* doublet_buffer = array_init_u8(20);
+	if (!doublet || !doublet_buffer)
 		return (1);
-	for (size_t i = 0; i < 80; i++)
-		array_push_u8(doublet, i);
-	array_pop_u8(doublet);
+	uint8_t tmp[] = { 3, 2, 45, 12, 254, 1, 34, 4};
+	array_insert_range_u8(doublet, 0, tmp, 8);
 	array_doublet_display(doublet);
-	array_erase_range_u8(doublet, 0, array_size_u8(doublet));
+	array_sort_u8(doublet, doublet_buffer, &cmp);
 	array_doublet_display(doublet);
 	array_destoy_u8(doublet);
+	array_destoy_u8(doublet_buffer);
 	return (0);
 }
