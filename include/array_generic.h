@@ -244,7 +244,7 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
 }
 
 bool
-ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements) {
+ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, const ARRAY_TYPE* elements, size_t nb_elements) {
 	if (idx > array->count) {
 		ARRAY_NAMED(array_oft)();
 		return (1);
@@ -311,7 +311,7 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 }
 
 ARRAY_TYPE*
-ARRAY_NAMED(array_clone_items)(ARRAY_STRUCT_NAME* array) {
+ARRAY_NAMED(array_clone_items)(const ARRAY_STRUCT_NAME* array) {
 	ARRAY_TYPE*	res;
 
 	res = malloc(sizeof(ARRAY_TYPE) * array->capacity);
@@ -322,7 +322,7 @@ ARRAY_NAMED(array_clone_items)(ARRAY_STRUCT_NAME* array) {
 }
 
 ARRAY_STRUCT_NAME*
-ARRAY_NAMED(array_clone)(ARRAY_STRUCT_NAME* array) {
+ARRAY_NAMED(array_clone)(const ARRAY_STRUCT_NAME* array) {
 	ARRAY_STRUCT_NAME*	res;
 
 	res = malloc(sizeof(ARRAY_STRUCT_NAME));
@@ -521,7 +521,7 @@ ARRAY_NAMED(array_insert)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE eleme
  * @return false		On success
  */
 bool
-ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, ARRAY_TYPE* elements, size_t nb_elements);
+ARRAY_NAMED(array_insert_range)(ARRAY_STRUCT_NAME* array, size_t idx, const ARRAY_TYPE* elements, size_t nb_elements);
 
 /**
  * @brief This function erases one element at index idx.
@@ -558,15 +558,42 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
 bool
 ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
 
+/**
+ * @brief This function clones the items of the array.
+ *
+ * @param array			Reference array
+ * @return ARRAY_TYPE*	Pointer to the cloned items
+ */
 ARRAY_TYPE*
-ARRAY_NAMED(array_clone_items)(ARRAY_STRUCT_NAME* array);
+ARRAY_NAMED(array_clone_items)(const ARRAY_STRUCT_NAME* array);
 
+/**
+ * @brief This function clones the array.
+ *
+ * @param array					Reference array
+ * @return ARRAY_STRUCT_NAME*	Pointer to the cloned array
+ */
 ARRAY_STRUCT_NAME*
-ARRAY_NAMED(array_clone)(ARRAY_STRUCT_NAME* array);
+ARRAY_NAMED(array_clone)(const ARRAY_STRUCT_NAME* array);
 
+/**
+ * @brief This function sorts the array using a preallocated buffer. This function cannot fail.
+ *
+ * @param array			Reference array to sort
+ * @param buffer_array	Preallocated buffer array. It must have a capacity of at least array_count.
+ * @param cmp			Comparison function used to sort the elements
+ */
 void
 ARRAY_NAMED(array_sort_preallocated)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
 
+/**
+ * @brief This function sorts the array. It allocates a buffer and can therefore fail.
+ *
+ * @param array		Reference array to sort
+ * @param cmp		Comparison function used to sort the elements
+ * @return true		On success
+ * @return false	On failure
+ */
 bool
 ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
 

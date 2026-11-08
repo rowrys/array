@@ -64,7 +64,7 @@ main(void) {
 	t_array_u8* doublet = array_init_u8(20);
 	if (!doublet)
 		return (1);
-	uint8_t tmp[] = { 3, 2, 45, 12, 254, 1, 34, 4};
+	const uint8_t tmp[] = { 3, 2, 45, 12, 254, 1, 34, 4};
 	array_insert_range_u8(doublet, 0, tmp, 8);
 
 	array_doublet_display(doublet);
