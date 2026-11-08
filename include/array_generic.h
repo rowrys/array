@@ -375,8 +375,18 @@ ARRAY_NAMED(bottomUpMergeSort)(ARRAY_TYPE* a, ARRAY_TYPE* b, size_t n, int (*cmp
 }
 
 void
-ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
+ARRAY_NAMED(array_sort_preallocated)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
 	ARRAY_NAMED(bottomUpMergeSort)(array->items, buffer_array->items, array->count, cmp);
+}
+
+bool
+ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*)) {
+	ARRAY_TYPE* buffer = ARRAY_NAMED(array_clone_items)(array);
+	if (!buffer)
+		return (1);
+	ARRAY_NAMED(bottomUpMergeSort)(array->items, buffer, array->count, cmp);
+	free(buffer);
+	return (0);
 }
 
 #endif
@@ -555,7 +565,10 @@ ARRAY_STRUCT_NAME*
 ARRAY_NAMED(array_clone)(ARRAY_STRUCT_NAME* array);
 
 void
-ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
+ARRAY_NAMED(array_sort_preallocated)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
+
+bool
+ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
 
 #undef ARRAY_NAMED
 #undef ARRAY_GLUE

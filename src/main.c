@@ -62,18 +62,14 @@ main(void) {
 	array_destoy_vec(vec);
 
 	t_array_u8* doublet = array_init_u8(20);
-	t_array_u8* doublet_buffer = array_clone_u8(doublet);
-	if (!doublet || !doublet_buffer)
+	if (!doublet)
 		return (1);
 	uint8_t tmp[] = { 3, 2, 45, 12, 254, 1, 34, 4};
 	array_insert_range_u8(doublet, 0, tmp, 8);
 
-
-	array_doublet_display(doublet_buffer);
 	array_doublet_display(doublet);
-	array_sort_u8(doublet, doublet_buffer, &cmp);
+	array_sort_u8(doublet, &cmp);
 	array_doublet_display(doublet);
 	array_destoy_u8(doublet);
-	array_destoy_u8(doublet_buffer);
 	return (0);
 }
