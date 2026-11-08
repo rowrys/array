@@ -310,6 +310,34 @@ ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit) {
 	return (0);
 }
 
+ARRAY_TYPE*
+ARRAY_NAMED(array_clone_items)(ARRAY_STRUCT_NAME* array) {
+	ARRAY_TYPE*	res;
+
+	res = malloc(sizeof(ARRAY_TYPE) * array->capacity);
+	if (!res)
+		return (NULL);
+	memcpy(res, array->items, array->count * sizeof(ARRAY_TYPE));
+	return (res);
+}
+
+ARRAY_STRUCT_NAME*
+ARRAY_NAMED(array_clone)(ARRAY_STRUCT_NAME* array) {
+	ARRAY_STRUCT_NAME*	res;
+
+	res = malloc(sizeof(ARRAY_STRUCT_NAME));
+	if (!res)
+		return (NULL);
+	res->items = ARRAY_NAMED(array_clone_items)(array);
+	if (!res->items) {
+		free(res);
+		return (NULL);
+	}
+	res->count = array->count;
+	res->capacity = array->capacity;
+	return (res);
+}
+
 /**
  * @brief Utils
  * 
@@ -321,7 +349,6 @@ ARRAY_NAMED(bottomUpMerge)(ARRAY_TYPE* a, size_t left, size_t right, size_t end,
 	size_t j = right;
 
 	for (size_t k = left; k < end; ++k) {
-		// a[i] <= a[j]
 		if (i < right && (j >= end || cmp(a + i, a + j))) {
 			b[k] = a[i];
 			i = i + 1;
@@ -520,6 +547,12 @@ ARRAY_NAMED(array_erase_range)(ARRAY_STRUCT_NAME* array, size_t idx_start, size_
  */
 bool
 ARRAY_NAMED(array_resize)(ARRAY_STRUCT_NAME* array, size_t len, bool fit);
+
+ARRAY_TYPE*
+ARRAY_NAMED(array_clone_items)(ARRAY_STRUCT_NAME* array);
+
+ARRAY_STRUCT_NAME*
+ARRAY_NAMED(array_clone)(ARRAY_STRUCT_NAME* array);
 
 void
 ARRAY_NAMED(array_sort)(ARRAY_STRUCT_NAME* array, ARRAY_STRUCT_NAME* buffer_array, int (*cmp)(const ARRAY_TYPE*, const ARRAY_TYPE*));
